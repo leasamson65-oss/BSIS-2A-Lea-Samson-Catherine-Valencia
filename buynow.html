@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Checkout — Place Order Demo</title>
+  <style>
+    :root{
+      --accent:#ff5722;
+      --muted:#6b7280;
+      --card:#fff;
+      --bg:#f7f7fa;
+      --radius:12px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#111}
+    .container{max-width:680px;margin:0 auto;padding:16px 12px 160px;}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .back{font-size:16px;color:var(--accent);cursor:pointer;background:#fff;padding:6px 12px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.1);display:flex;align-items:center;gap:4px}
+    header h1{font-size:18px;margin:0;font-weight:700}
+    .card{background:var(--card);border-radius:var(--radius);padding:12px;margin-bottom:12px;box-shadow:0 6px 18px rgba(10,10,30,0.04)}
+    .product-row{display:flex;gap:12px;align-items:center}
+    .product-thumb{width:72px;height:72px;border-radius:8px;object-fit:cover;background:#eee}
+    .product-info{flex:1}
+    .product-title{font-weight:700;font-size:14px}
+    .price{color:var(--accent);font-weight:800;font-size:16px}
+    .checkbox-row{display:flex;gap:12px;align-items:flex-start;margin-top:12px}
+    .shipping-option{border:1px solid #e8e8e8;padding:10px;border-radius:10px;display:flex;gap:10px;align-items:center}
+    .shipping-option.selected{border-color:rgba(6,95,70,0.12);background:#f6fffa}
+    .payment-list{display:flex;flex-direction:column;gap:8px}
+    .totals{background:#fff;border-radius:12px;padding:12px;box-shadow:0 6px 18px rgba(10,10,30,0.04)}
+    .bottom-bar{position:fixed;left:0;right:0;bottom:0;padding:12px;background:linear-gradient(180deg,#fff,rgba(255,255,255,0.98));display:flex;justify-content:space-between;gap:12px;align-items:center;box-shadow:0 -6px 18px rgba(10,10,30,0.06)}
+    .total-small{font-weight:800;font-size:16px}
+    .place-btn{background:var(--accent);color:#fff;padding:12px 18px;border-radius:10px;border:0;font-weight:800;cursor:pointer}
+    .disabled{opacity:0.6;pointer-events:none}
+    .confirmation{display:none;margin-top:18px;background:#ecfdf5;padding:12px;border-radius:8px;color:#065f46}
+    .order-details{display:flex;gap:12px;align-items:center}
+    .order-details img{width:84px;height:84px;object-fit:cover;border-radius:8px}
+    .actions-row{display:flex;gap:8px;margin-top:12px}
+    button.secondary{background:#f3f4f6;border:0;padding:10px 12px;border-radius:8px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="back" onclick="history.back()">◀ Back</div>
+      <h1>Checkout</h1>
+    </header>
+
+    <div class="card address">
+      <div class="name" id="addrName">Lea Samson</div>
+      <div class="addr" id="addrDetails">Ggng Hardware, Zone 2<br>Dila-Dila, Santa Rita, Pampanga, North Luzon, 2002</div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="background:#fff8f5;color:var(--accent);padding:6px 8px;border-radius:6px;font-weight:700;font-size:12px">Preferred</div>
+          <div style="font-weight:700">EVX school office supplies</div>
+        </div>
+        <div style="color:var(--muted);font-size:13px">x<span id="itemQty">1</span></div>
+      </div>
+
+      <div class="product-row">
+        <img id="prodThumb" class="product-thumb" src="/mnt/data/ebce008d-0f8f-4115-98e7-b5f5cbc59973.jpg" alt="product">
+        <div class="product-info">
+          <div class="product-title" id="prodTitle">53Pcs Vehicle Repair Tool Set — Chrome …</div>
+          <div class="product-sub" id="prodSub">53 Pcs</div>
+        </div>
+        <div class="price" id="prodPrice">₱295</div>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="merchProtect">
+        <label for="merchProtect">
+          <div style="font-weight:700">Merchandise Protection <span style="font-weight:800;margin-left:6px">₱12</span></div>
+          <div style="color:var(--muted);font-size:13px">Protect your items from total loss due to accidental damage and liquid damage.</div>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Shipping Option</div>
+      <div class="shipping-option selected" id="ship1" onclick="selectShip('ship1',58, true)">
+        <div style="font-weight:700">Standard Local</div>
+        <div style="margin-left:auto;text-align:right">
+          <div style="color:var(--muted);font-size:13px">Guaranteed to get by <strong>20 - 21 Nov</strong></div>
+          <div style="font-weight:700;color:#065f46">Free</div>
+        </div>
+      </div>
+      <div style="margin-top:8px;color:var(--muted);font-size:13px">Get a ₱50 voucher if not attempted by 21 Nov 2025.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Payment Methods</div>
+      <div class="payment-list">
+        <label class="payment-item"><input type="radio" name="pay" value="cod" checked> Cash on Delivery</label>
+        <label class="payment-item"><input type="radio" name="pay" value="shopeepay"> ShopeePay</label>
+        <label class="payment-item"><input type="radio" name="pay" value="spaylater"> SPayLater</label>
+      </div>
+    </div>
+
+    <div class="card totals">
+      <div style="font-weight:700;margin-bottom:8px">Payment Details</div>
+      <div style="display:flex;justify-content:space-between;color:var(--muted)"><div>Merchandise Subtotal</div><div id="subtotalText">₱295</div></div>
+      <div style="display:flex;justify-content:space-between;color:var(--muted)"><div>Shipping Subtotal</div><div id="shippingText">₱58</div></div>
+      <div style="display:flex;justify-content:space-between;color:#16a34a"><div>Shipping Discount Subtotal</div><div id="discountText">-₱58</div></div>
+      <hr style="border:none;border-top:1px solid #f0f0f0;margin:10px 0">
+      <div class="summary"><div>Total <span id="totalItems">1 Item(s)</span></div><div id="grandTotal">₱295</div></div>
+    </div>
+
+    <div id="confirmation" class="confirmation">
+      <div style="font-weight:800">Order placed!</div>
+      <div style="margin-top:8px">Reference: <span id="orderRef"></span></div>
+      <div class="order-details" style="margin-top:10px">
+        <img id="confImg" src="/mnt/data/ebce008d-0f8f-4115-98e7-b5f5cbc59973.jpg" alt="product">
+        <div>
+          <div id="confTitle" style="font-weight:700"></div>
+          <div id="confQty" style="color:var(--muted);margin-top:6px"></div>
+          <div id="confTotal" style="font-weight:800;margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="actions-row">
+        <button id="downloadReceipt" class="secondary">Download Receipt (JSON)</button>
+        <button id="viewOrders" class="secondary">View Orders (Local)</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom-bar">
+    <div class="total-small">Total <span style="color:var(--accent);font-weight:900;margin-left:8px" id="btTotal">₱295</span></div>
+    <button class="place-btn" id="placeOrder">Place Order</button>
+  </div>
+
+  <script>
+    const sample = {
+      id: 'p-sample-53',
+      title: '53Pcs Vehicle Repair Tool Set — Chrome Vanadium',
+      qty: 1,
+      price: 295,
+      image: '/mnt/data/ebce008d-0f8f-4115-98e7-b5f5cbc59973.jpg'
+    };
+    let item = sample;
+    try {
+      const raw = localStorage.getItem('checkout_item');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.id) item = { ...sample, ...parsed };
+      }
+    } catch (e) { console.warn('checkout_item parse failed', e) }
+
+    const prodThumb = document.getElementById('prodThumb');
+    const prodTitle = document.getElementById('prodTitle');
+    const prodSub = document.getElementById('prodSub');
+    const prodPrice = document.getElementById('prodPrice');
+    const itemQty = document.getElementById('itemQty');
+    const subtotalText = document.getElementById('subtotalText');
+    const shippingText = document.getElementById('shippingText');
+    const discountText = document.getElementById('discountText');
+    const grandTotal = document.getElementById('grandTotal');
+    const btTotal = document.getElementById('btTotal');
+
+    const confirmation = document.getElementById('confirmation');
+    const orderRefEl = document.getElementById('orderRef');
+    const confTitle = document.getElementById('confTitle');
+    const confQty = document.getElementById('confQty');
+    const confTotal = document.getElementById('confTotal');
+    const confImg = document.getElementById('confImg');
+
+    let shippingCost = 58;
+    let shippingDiscount = 58;
+    let merchProtectPrice = 0;
+
+    function render(){
+      prodThumb.src = item.image || sample.image;
+      prodTitle.innerText = item.title;
+      prodPrice.innerText = '₱' + item.price;
+      prodSub.innerText = (item.pieces || '53 Pcs');
+      itemQty.innerText = item.qty || 1;
+
+      const qty = Number(item.qty || 1);
+      const price = Number(item.price || 0);
+      const subtotal = (price * qty);
+      const shipping = Number(shippingCost || 0);
+      const discount = Number(shippingDiscount || 0);
+      const total = subtotal + shipping - discount + merchProtectPrice;
+
+      subtotalText.innerText = '₱' + subtotal;
+      shippingText.innerText = '₱' + shipping;
+      discountText.innerText = '-₱' + discount;
+      grandTotal.innerText = '₱' + total;
+      btTotal.innerText = '₱' + total;
+    }
+
+    function selectShip(id, cost, discounted){
+      document.querySelectorAll('.shipping-option').forEach(el => el.classList.remove('selected'));
+      document.getElementById(id).classList.add('selected');
+      shippingCost = cost;
+      shippingDiscount = discounted ? cost : 0;
+      render();
+    }
+
+    document.getElementById('merchProtect').addEventListener('change', function(){
+      merchProtectPrice = this.checked ? 12 : 0;
+      render();
+    });
+
+    const placeBtn = document.getElementById('placeOrder');
+    let placing = false;
+    placeBtn.addEventListener('click', function(){
+      if (placing) return;
+      placing = true;
+      placeBtn.classList.add('disabled');
+      placeBtn.innerText = 'Placing...';
+
+      const paymentMethod = document.querySelector('input[name="pay"]:checked')?.value || 'cod';
+      const qty = Number(item.qty || 1);
+      const price = Number(item.price || 0);
+      const subtotal = price * qty;
+      const shipping = Number(shippingCost || 0);
+      const discount = Number(shippingDiscount || 0);
+      const total = subtotal + shipping - discount + merchProtectPrice;
+
+      const reference = 'ORD-' + Date.now().toString().slice(-10);
+
+      const order = {
+        ref: reference,
+        created_at: new Date().toISOString(),
+        items: [{ id: item.id, title: item.title, qty: qty, unit_price: price, image: item.image }],
+        subtotal: subtotal,
+        shipping: shipping,
+        shipping_discount: discount,
+        merch_protect: merchProtectPrice,
+        total: total,
+        payment_method: paymentMethod,
+        address: {
+          name: document.getElementById('addrName').innerText,
+          details: document.getElementById('addrDetails').innerText
+        }
+      };
+
+      setTimeout(() => {
+        try {
+          const existing = JSON.parse(localStorage.getItem('orders') || '[]');
+          existing.unshift(order);
+          localStorage.setItem('orders', JSON.stringify(existing));
+        } catch(e){
+          console.error('failed to save order', e);
+        }
+
+        localStorage.removeItem('checkout_item');
+
+        orderRefEl.innerText = reference;
+        confTitle.innerText = order.items[0].title;
+        confQty.innerText = 'Qty: ' + order.items[0].qty;
+        confTotal.innerText = 'Total: ₱' + order.total;
+        confImg.src = order.items[0].image;
+
+        confirmation.style.display = 'block';
+        placeBtn.innerText = 'Placed';
+        placing = false;
+      }, 800);
+    });
+
+    document.getElementById('downloadReceipt').addEventListener('click', function(){
+      try {
+        const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+        if (!orders.length) return alert('No orders found.');
+        const latest = orders[0];
+        const blob = new Blob([JSON.stringify(latest, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = latest.ref + '-receipt.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch(e) {
+        console.error(e);
+        alert('Failed to create receipt.');
+      }
+    });
+
+    document.getElementById('viewOrders').addEventListener('click', function(){
+      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      if (!orders.length) return alert('No orders found.');
+      let msg = 'Saved orders (most recent first):\n\n';
+      orders.slice(0,10).forEach(o => {
+        msg += `${o.ref} — ${o.items.length} item(s) — Total ₱${o.total} — ${o.created_at}\n`;
+      });
+      alert(msg);
+    });
+
+    render();
+  </script>
+</body>
+</html>

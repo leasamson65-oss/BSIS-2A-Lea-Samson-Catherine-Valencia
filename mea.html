@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>E Hardware Profile Mockup</title>
+<style>
+  :root{
+    --accent:#ff6600;
+    --bg:#fff5e6;
+    --card:#ffffff;
+    --muted:#777;
+  }
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: #222;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--accent);
+    color: white;
+    padding: 18px 16px;
+    position: relative;
+  }
+  .header .back {
+    position: absolute;
+    top: 18px;
+    left: 16px;
+    font-size: 14px;
+    cursor: pointer;
+    background: #fff;
+    color: var(--accent);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    text-decoration: none;
+  }
+  .header .actions {
+    position: absolute;
+    top: 18px;
+    right: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .header .actions .icon {
+    cursor: pointer;
+    font-size: 18px;
+    background: rgba(255,255,255,0.12);
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+
+  /* FB-style profile dropdown */
+  .profile-row {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-top: 8px;
+  }
+  .profile-row img {
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    object-fit:cover;
+    border:3px solid rgba(255,255,255,0.25);
+    background:#eee;
+  }
+  .profile-info h2{
+    margin: 0;
+    font-size:18px;
+    line-height:1;
+  }
+  .profile-info span {
+    font-size:13px;
+    background: rgba(255,255,255,0.15);
+    padding: 3px 8px;
+    border-radius:8px;
+    margin-left:8px;
+  }
+  .profile-info .follow {
+    font-size:13px;
+    margin-top:6px;
+    color: rgba(255,255,255,0.95);
+  }
+
+  /* Dropdown menu (hidden by default) */
+  .profile-btn {
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.95);
+    border:2px solid rgba(255,255,255,0.6);
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+  }
+  .fb-menu {
+    position:absolute;
+    top:72px;
+    right:16px;
+    width:220px;
+    background:var(--card);
+    border-radius:10px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.16);
+    display:none;
+    z-index:40;
+    overflow:hidden;
+  }
+  .fb-menu a {
+    display:block;
+    padding:12px 14px;
+    color:#222;
+    text-decoration:none;
+    border-bottom:1px solid #eee;
+  }
+  .fb-menu a:last-child { border-bottom: none; }
+  .fb-menu a.logout {
+    color:#e53935;
+    font-weight:600;
+  }
+
+  /* CONTENT CARDS / SECTIONS */
+  .container {
+    padding:14px;
+    max-width:980px;
+    margin:0 auto;
+  }
+  .vip-banner {
+    background:#fff8e5;
+    margin:12px 0;
+    padding:12px;
+    border-radius:10px;
+    text-align:center;
+    font-weight:700;
+    color:#644100;
+  }
+  .update-username {
+    background:#ffe8e8;
+    margin:10px 0;
+    padding:10px;
+    border-radius:8px;
+    font-size:14px;
+  }
+  .update-username a { color:blue; text-decoration:none; margin-left:6px; }
+
+  .section {
+    background:var(--card);
+    padding:14px;
+    margin-bottom:12px;
+    border-radius:10px;
+  }
+  .section h3 {
+    margin:0 0 10px 0;
+    font-size:16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  .items {
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .item {
+    flex:1 1 22%;
+    min-width:140px;
+    background:#fafafa;
+    border-radius:8px;
+    padding:10px;
+    text-align:center;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+    position:relative;
+  }
+  .item:hover { transform:translateY(-4px); box-shadow:0 8px 20px rgba(0,0,0,0.06); }
+  .item i { font-size:22px; display:block; margin-bottom:8px; }
+  .item .label { font-weight:600; margin-bottom:6px; }
+  .badge-count {
+    position:absolute;
+    top:8px;
+    right:8px;
+    background:#ff3b30;
+    color:white;
+    font-size:12px;
+    padding:3px 7px;
+    border-radius:999px;
+    font-weight:700;
+  }
+  .note { font-size:12px; color:var(--muted); margin-top:6px; }
+
+  /* Responsive tweaks */
+  @media (max-width:720px){
+    .item { flex:1 1 45%; }
+    .profile-row { gap:10px; }
+    .fb-menu { right:10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <!-- Back (history) -->
+  <a class="back" onclick="history.back()" title="Back">◀ Back</a>
+  <!-- If you prefer direct link, replace above with: <a class="back" href="prelims.html">◀ Back</a> -->
+
+  <!-- Right-side small icons -->
+  <div class="actions" aria-hidden="true">
+    <div class="icon" title="Settings"><a href="settings.html" class="btn btn-light"><button class="cart">⚙️</button></div>
+    <div class="icon" title="Cart"><a href="addtocart.html" class="btn btn-light"><button class="cart">🛒</button><sup style="font-size:10px; color:#fff; margin-left:3px;">3</sup></div>
+    <div class="icon" title="Messages">💬<sup style="font-size:10px; color:#fff;">53</sup></div>
+
+    <!-- Profile small circular button to open dropdown -->
+    <div style="margin-left:6px; position:relative;">
+      <div id="fbMenu" class="fb-menu" role="menu" aria-hidden="true">
+        <a href="#" onclick="openProfile()">My Profile</a>
+        <a href="#" onclick="openSettings()">Settings</a>
+        <!-- Replace href with server-side logout (e.g., logout.php) to actually destroy session -->
+        <a href="login.html" class="logout" onclick="doLogout(event)">Log Out</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile row -->
+  <div class="profile-row" style="max-width:980px; margin:12px auto 0;">
+    <img src="jpg.jpg" alt="profile" onerror="this.src='https://via.placeholder.com/64?text=User'">
+    <div class="profile-info">
+      <h2>Lea Samson <span>Silver</span></h2>
+      <div class="follow">1 Follower &nbsp; 3 Following</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="vip-banner">Get Extra 20% Off Every Day</div>
+
+  <div class="update-username">Update your username. <a href="#">Update Now</a></div>
+
+  <div class="section">
+    <h3>My Purchases <span style="font-size:14px; color:#555;">View Purchase History →</span></h3>
+
+    <div class="items" id="purchaseItems">
+      <div class="item" data-key="toPay" onclick="openItem('toPay')">
+        <i>💰</i>
+        <div class="label">To Pay</div>
+        <div class="note">Pending payment</div>
+        <div class="badge-count" id="count-toPay">0</div>
+      </div>
+
+      <div class="item" data-key="toShip" onclick="openItem('toShip')">
+        <i>📦</i>
+        <div class="label">To Ship</div>
+        <div class="note">Seller preparing shipment</div>
+        <div class="badge-count" id="count-toShip">0</div>
+      </div>
+
+      <div class="item" data-key="toReceive" onclick="openItem('toReceive')">
+        <i>🚚</i>
+        <div class="label">To Receive</div>
+        <div class="note">On the way</div>
+        <div class="badge-count" id="count-toReceive">0</div>
+      </div>
+
+      <div class="item" data-key="toRate" onclick="openItem('toRate')">
+        <i>⭐</i>
+        <div class="label">To Rate</div>
+        <div class="note">Please leave feedback</div>
+        <div class="badge-count" id="count-toRate">0</div>
+      </div>
+    </div>
+
+    <!-- Quick controls for demo: increase/decrease counts -->
+    <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <small style="color:var(--muted)">Demo controls:</small>
+      <button onclick="modifyCount('toPay', 1)">+ To Pay</button>
+      <button onclick="modifyCount('toShip', 1)">+ To Ship</button>
+      <button onclick="modifyCount('toReceive', 1)">+ To Receive</button>
+      <button onclick="modifyCount('toRate', 1)">+ To Rate</button>
+      <button onclick="clearCounts()">Clear All</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="items">
+      <div class="item">
+        <i>📱</i>
+        <div class="label">Load, Bills & Travel</div>
+        <div class="note">15% off load voucher</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>My Wallet</h3>
+    <div class="items">
+      <div class="item">
+        <i>💳</i>
+        <div class="label">ShopeePay</div>
+        <div class="note">Activate</div>
+      </div>
+      <div class="item">
+        <i>🪙</i>
+        <div class="label">Coins</div>
+        <div class="note">Check in now!</div>
+      </div>
+      <div class="item">
+        <i>🕒</i>
+        <div class="label">SPayLater</div>
+        <div class="note">Pay in instalments</div>
+      </div>
+      <div class="item">
+        <i>🎟️</i>
+        <div class="label">Vouchers</div>
+        <div class="note">50+ Vouchers</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ------- Profile menu toggle -------
+  function toggleMenu(){
+    const menu = document.getElementById('fbMenu');
+    menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+  }
+
+  // close menu on outside click
+  document.addEventListener('click', function(e){
+    const menu = document.getElementById('fbMenu');
+    const btn = document.querySelector('.profile-btn');
+    if (!menu.contains(e.target) && !btn.contains(e.target)){
+      menu.style.display = 'none';
+    }
+  });
+
+  function openProfile(){
+    alert('Open profile page (replace with your real link).');
+  }
+  function openSettings(){
+    alert('Open settings (replace with your real link).');
+  }
+
+  function doLogout(e){
+    // If you want to run JS before navigation, prevent default and do actions here
+    // e.g., call logout endpoint via fetch, then redirect.
+    // For now, allow link to navigate to login.html (or change href to logout.php).
+    // Uncomment below for example AJAX logout then redirect:
+    //
+    // e.preventDefault();
+    // fetch('/logout.php', { method: 'POST'}).then(()=>window.location='login.html');
+  }
+
+  // ------- Purchase item counters (persisted in localStorage) -------
+  const KEYS = ['toPay','toShip','toReceive','toRate'];
+  function getCounts(){
+    const raw = localStorage.getItem('eh_counts');
+    if (!raw) {
+      const init = { toPay:0, toShip:0, toReceive:0, toRate:0 };
+      localStorage.setItem('eh_counts', JSON.stringify(init));
+      return init;
+    }
+    try { return JSON.parse(raw); } catch(e){ return { toPay:0, toShip:0, toReceive:0, toRate:0 }; }
+  }
+  function saveCounts(obj){ localStorage.setItem('eh_counts', JSON.stringify(obj)); }
+  function updateUI(){
+    const c = getCounts();
+    KEYS.forEach(k => {
+      const el = document.getElementById('count-' + k);
+      if (el) {
+        el.textContent = c[k] || 0;
+        el.style.display = (c[k] && c[k] > 0) ? 'inline-block' : 'none';
+      }
+    });
+  }
+
+  // modifyCount: add positive or negative integer
+  function modifyCount(key, delta){
+    const c = getCounts();
+    if (!(key in c)) return;
+    c[key] = Math.max(0, (c[key]||0) + delta);
+    saveCounts(c);
+    updateUI();
+  }
+
+  // Simulate clicking into a section (open detail, mark as done)
+  function openItem(key){
+    const c = getCounts();
+    const count = c[key] || 0;
+    if (count === 0){
+      // nothing to do
+      alert('No items in "' + key + '". Use the demo controls below to add items.');
+      return;
+    }
+    // Example behavior:
+    if (key === 'toReceive'){
+      // simulate user marking as received which moves it to To Rate
+      if (confirm('Mark one item as received? This will decrease "To Receive" and increase "To Rate".')){
+        modifyCount('toReceive', -1);
+        modifyCount('toRate', 1);
+      }
+    } else if (key === 'toShip'){
+      if (confirm('Mark one item as shipped? This will decrease "To Ship" and increase "To Receive".')){
+        modifyCount('toShip', -1);
+        modifyCount('toReceive', 1);
+      }
+    } else if (key === 'toPay'){
+      if (confirm('Simulate payment for one item? This will decrease "To Pay" and increase "To Ship".')){
+        modifyCount('toPay', -1);
+        modifyCount('toShip', 1);
+      }
+    } else if (key === 'toRate'){
+      if (confirm('Rate one item now? This will decrease "To Rate".')){
+        modifyCount('toRate', -1);
+      }
+    }
+  }
+
+  function clearCounts(){
+    localStorage.removeItem('eh_counts');
+    updateUI();
+  }
+
+  // init UI on load
+  document.addEventListener('DOMContentLoaded', function(){
+    updateUI();
+  });
+</script>
+
+</body>
+</html>

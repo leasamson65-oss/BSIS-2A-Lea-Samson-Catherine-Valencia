@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>User Accounts - Admin (with Chat)</title>
+
+<style>
+  /* tidy, organized admin user list */
+  body {
+    font-family: Arial, sans-serif;
+    background: #e0f2f1;
+    margin: 0;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: #fff;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  }
+
+  header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+  }
+  h2 {
+    margin: 0;
+    color: #00796b;
+  }
+
+  .controls {
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .controls input[type="search"]{
+    padding:8px 10px;
+    border-radius:8px;
+    border:1px solid #cfd8d8;
+    width:220px;
+  }
+  .btn {
+    background:#00796b;
+    color:white;
+    border:none;
+    padding:8px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .btn.secondary { background:#4db6ac; }
+  .btn.warn { background:#d9534f; }
+  .btn.ghost {
+    background:transparent;
+    color:#00796b;
+    border:1px solid #b2dfdb;
+  }
+
+  .meta {
+    margin: 10px 0 16px 0;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .meta .left { color:#555; font-size:14px; }
+
+  table {
+    width:100%;
+    border-collapse:collapse;
+  }
+  th, td {
+    padding:10px 12px;
+    border-bottom:1px solid #eef6f5;
+    text-align:left;
+    vertical-align:middle;
+    font-size:14px;
+  }
+  th {
+    background:#b2dfdb;
+    font-weight:700;
+  }
+  td .pw {
+    letter-spacing: 2px;
+    font-family: monospace;
+  }
+  .action-row {
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .delete-btn {
+    background:#d9534f;
+    color:white;
+    border: none;
+    padding:6px 8px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .delete-btn:hover { filter:brightness(.95); }
+
+  .small {
+    font-size:13px;
+    color:#666;
+  }
+
+  /* pagination */
+  .pagination {
+    margin-top:12px;
+    display:flex;
+    gap:6px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .page-btn {
+    padding:6px 9px;
+    border-radius:6px;
+    border:1px solid #cfe8e4;
+    background:white;
+    cursor:pointer;
+  }
+  .page-btn.active {
+    background:#00796b;
+    color:white;
+    border-color: #00796b;
+  }
+
+  /* back button */
+  .back-btn {
+    background:#b2dfdb;
+    color:#004d40;
+    font-weight:bold;
+    padding:8px 12px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .back-btn:hover { background:#80cbc4; }
+
+  @media (max-width:760px){
+    th, td { font-size:13px; padding:8px; }
+    .controls input[type="search"] { width:140px; }
+  }
+
+  /* Chat panel (admin) */
+  .chat-panel{
+    position:fixed;
+    right:16px;
+    bottom:24px;
+    width:360px;
+    max-width:calc(100% - 32px);
+    height:520px;
+    background:#fff;
+    border-radius:12px;
+    box-shadow:0 12px 40px rgba(16,24,40,0.2);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    transform:translateY(20px);
+    opacity:0;
+    transition:all .18s ease;
+    z-index:60;
+    display:none; /* hidden by default */
+  }
+  .chat-panel.open{display:flex; transform:translateY(0);opacity:1}
+  .chat-header{background:linear-gradient(90deg,#00796b,#4db6ac);color:#fff;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .chat-header .title{font-weight:700}
+  .chat-body{flex:1;padding:12px;overflow:auto;background:linear-gradient(180deg,#fff,#fff)} 
+  .chat-footer{padding:10px;border-top:1px solid #f2f2f2;display:flex;gap:8px;align-items:center;background:#fff}
+  .message{max-width:78%;padding:8px 10px;border-radius:10px;margin:6px 0;font-size:14px;word-wrap:break-word}
+  .from-me{background:#00796b;color:#fff;margin-left:auto;border-bottom-right-radius:3px}
+  .from-user{background:#f3f4f6;color:#111;border-bottom-left-radius:3px}
+  .timestamp{font-size:11px;color:#666;margin-top:6px}
+
+  .input{flex:1;display:flex;gap:8px;align-items:center}
+  .input input{flex:1;padding:10px;border-radius:8px;border:1px solid #e6e6e6;outline:0;font-size:14px}
+  .send-btn{background:#4db6ac;border:0;color:#fff;padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+
+  .chat-actions { display:flex; gap:8px; align-items:center; }
+  .small-link { font-size:12px; color:#e8fffb; opacity:0.95; cursor:pointer }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="card">
+    <header>
+      <h2>Registered User Accounts</h2>
+
+      <div class="controls">
+        <input id="search" type="search" placeholder="Search username..." />
+        <button id="sortBtn" class="btn secondary" title="Toggle sort">Sort: A → Z</button>
+        <button id="exportBtn" class="btn ghost" title="Export visible users">Export CSV</button>
+        <button id="clearAllBtn" class="btn warn" title="Clear all users">Clear All</button>
+        <button class="back-btn" onclick="history.back()">⬅ Back</button>
+      </div>
+    </header>
+
+    <div class="meta">
+      <div class="left small" id="resultInfo">Loading users...</div>
+      <div class="right small">
+        Page size:
+        <select id="pageSizeSelect">
+          <option value="5">5</option>
+          <option value="8" selected>8</option>
+          <option value="12">12</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="overflow:auto;">
+    <table id="userTable" aria-live="polite">
+      <thead>
+        <tr>
+          <th style="width:34%;">Username</th>
+          <th style="width:36%;">Password</th>
+          <th style="width:30%;">Action</th>
+        </tr>
+      </thead>
+      <tbody id="userTbody">
+        <!-- rows injected here -->
+      </tbody>
+    </table>
+    </div>
+
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<!-- Chat panel -->
+<div class="chat-panel" id="chatPanel" aria-hidden="true" role="dialog">
+  <div class="chat-header">
+    <div>
+      <div class="title" id="chatTitle">Chat</div>
+      <div style="font-size:12px;opacity:.95" id="chatSubtitle">chat with user</div>
+    </div>
+    <div class="chat-actions">
+      <span id="clearChatBtn" class="small-link" title="Clear chat">Clear</span>
+      <button id="closeChat" title="Close" style="background:transparent;border:0;color:#fff;font-weight:700;cursor:pointer">✕</button>
+    </div>
+  </div>
+
+  <div class="chat-body" id="chatBody" role="log" aria-live="polite"></div>
+
+  <div class="chat-footer">
+    <div class="input">
+      <input type="text" id="chatInput" placeholder="Type a message..." aria-label="Type a message">
+    </div>
+    <button class="send-btn" id="sendBtn">Send</button>
+  </div>
+</div>
+
+<script>
+  // ---------- Config ----------
+  let sortAZ = true; // true = A→Z, false = Z→A
+  let pageSize = parseInt(document.getElementById('pageSizeSelect').value, 10);
+  let currentPage = 1;
+  const excludedLocalStorageKeys = []; // put keys you want to ignore here
+
+  // ---------- Helpers ----------
+  function getAllUsersFromLocalStorage(){
+    const users = [];
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k.startsWith('chat:')) continue; // skip chat keys
+      if (excludedLocalStorageKeys.includes(k)) continue;
+      try {
+        users.push({ username: k, password: localStorage.getItem(k) });
+      } catch(e){
+        // skip invalid
+      }
+    }
+    return users;
+  }
+
+  function applySearchFilter(users, q){
+    if (!q) return users;
+    const s = q.toLowerCase().trim();
+    return users.filter(u => u.username.toLowerCase().includes(s));
+  }
+
+  function sortUsers(users){
+    users.sort((a,b) => {
+      const A = a.username.toLowerCase();
+      const B = b.username.toLowerCase();
+      if (A < B) return sortAZ ? -1 : 1;
+      if (A > B) return sortAZ ? 1 : -1;
+      return 0;
+    });
+  }
+
+  // ---------- Chat storage helpers ----------
+  function chatKey(username){
+    return 'chat:' + encodeURIComponent(username);
+  }
+
+  function loadChatHistory(username){
+    const raw = localStorage.getItem(chatKey(username));
+    try { return raw ? JSON.parse(raw) : []; } catch(e){ return []; }
+  }
+
+  function saveChatMessage(username, message, sender){
+    const key = chatKey(username);
+    const arr = loadChatHistory(username);
+    arr.push({ text: message, sender: sender, time: (new Date()).toISOString() });
+    if(arr.length > 500) arr.splice(0, arr.length - 500);
+    localStorage.setItem(key, JSON.stringify(arr));
+  }
+
+  function clearChatHistory(username){
+    localStorage.removeItem(chatKey(username));
+  }
+
+  // ---------- Rendering ----------
+  function renderTable(){
+    const all = getAllUsersFromLocalStorage();
+    const query = document.getElementById('search').value || '';
+    let visible = applySearchFilter(all, query);
+    sortUsers(visible);
+
+    // pagination
+    pageSize = parseInt(document.getElementById('pageSizeSelect').value, 10) || 8;
+    const total = visible.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const start = (currentPage - 1) * pageSize;
+    const pageItems = visible.slice(start, start + pageSize);
+
+    // build rows safely with DOM methods
+    const tbody = document.getElementById('userTbody');
+    tbody.innerHTML = '';
+    if (pageItems.length === 0){
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 3;
+      td.className = 'small';
+      td.style.padding = '18px';
+      td.textContent = 'No users found. (Use demo controls or add users to localStorage)';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    } else {
+      pageItems.forEach(user => {
+        const tr = document.createElement('tr');
+
+        // username
+        const tdUser = document.createElement('td');
+        tdUser.textContent = user.username;
+        tr.appendChild(tdUser);
+
+        // password (masked) + show toggle
+        const tdPass = document.createElement('td');
+        const passSpan = document.createElement('span');
+        passSpan.className = 'pw';
+        passSpan.textContent = maskPassword(user.password);
+        passSpan.dataset.real = user.password || '';
+        passSpan.id = 'pw-' + encodeURIComponent(user.username);
+        tdPass.appendChild(passSpan);
+
+        const toggle = document.createElement('button');
+        toggle.textContent = 'Show';
+        toggle.className = 'btn ghost';
+        toggle.style.marginLeft = '10px';
+        toggle.style.padding = '6px 8px';
+        toggle.onclick = function(){
+          const btn = this;
+          const el = passSpan;
+          if (btn.dataset.shown === '1') {
+            el.textContent = maskPassword(el.dataset.real);
+            btn.textContent = 'Show';
+            btn.dataset.shown = '0';
+          } else {
+            el.textContent = el.dataset.real;
+            btn.textContent = 'Hide';
+            btn.dataset.shown = '1';
+          }
+        };
+        tdPass.appendChild(toggle);
+        tr.appendChild(tdPass);
+
+        // actions
+        const tdAction = document.createElement('td');
+        const actions = document.createElement('div');
+        actions.className = 'action-row';
+
+        const chatBtn = document.createElement('button');
+        chatBtn.className = 'btn secondary';
+        chatBtn.textContent = 'Chat';
+        chatBtn.onclick = function(){
+          openChatWithUser(user.username);
+        };
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'delete-btn';
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = function(){
+          if (confirm('Are you sure you want to delete user "' + user.username + '"?')) {
+            // remove user and associated chat
+            localStorage.removeItem(user.username);
+            localStorage.removeItem(chatKey(user.username));
+            renderTable();
+            // if chat open for this user, close panel
+            if (currentChatUser === user.username) closeChatPanel();
+          }
+        };
+
+        actions.appendChild(chatBtn);
+        actions.appendChild(delBtn);
+        tdAction.appendChild(actions);
+        tr.appendChild(tdAction);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // update info & pagination UI
+    document.getElementById('resultInfo').textContent = `Showing ${Math.min(total, (start+1)||0)}–${Math.min(total, start + pageSize)} of ${total} user(s) — Page ${currentPage} / ${totalPages}`;
+    renderPagination(totalPages);
+  }
+
+  function maskPassword(pw){
+    if (!pw) return '—';
+    return '•'.repeat(Math.min(12, pw.length)) || '••••';
+  }
+
+  function renderPagination(totalPages){
+    const cont = document.getElementById('pagination');
+    cont.innerHTML = '';
+    if (totalPages <= 1) return;
+
+    // prev
+    const prev = document.createElement('button');
+    prev.className = 'page-btn';
+    prev.textContent = 'Prev';
+    prev.disabled = currentPage === 1;
+    prev.onclick = function(){ if (currentPage>1) { currentPage--; renderTable(); } };
+    cont.appendChild(prev);
+
+    // page numbers
+    const maxButtons = 7;
+    let start = 1, end = totalPages;
+    if (totalPages > maxButtons){
+      const half = Math.floor(maxButtons/2);
+      start = Math.max(1, currentPage - half);
+      end = Math.min(totalPages, start + maxButtons - 1);
+      if (end - start < maxButtons - 1) start = Math.max(1, end - maxButtons + 1);
+    }
+    for (let i = start; i <= end; i++){
+      const b = document.createElement('button');
+      b.className = 'page-btn' + (i === currentPage ? ' active' : '');
+      b.textContent = i;
+      b.onclick = (function(p){ return function(){ currentPage = p; renderTable(); }; })(i);
+      cont.appendChild(b);
+    }
+
+    // next
+    const next = document.createElement('button');
+    next.className = 'page-btn';
+    next.textContent = 'Next';
+    next.disabled = currentPage === totalPages;
+    next.onclick = function(){ if (currentPage < totalPages) { currentPage++; renderTable(); } };
+    cont.appendChild(next);
+  }
+
+  // ---------- Controls ----------
+  document.getElementById('search').addEventListener('input', function(){
+    currentPage = 1;
+    renderTable();
+  });
+
+  document.getElementById('sortBtn').addEventListener('click', function(){
+    sortAZ = !sortAZ;
+    this.textContent = 'Sort: ' + (sortAZ ? 'A → Z' : 'Z → A');
+    renderTable();
+  });
+
+  document.getElementById('pageSizeSelect').addEventListener('change', function(){
+    pageSize = parseInt(this.value, 10);
+    currentPage = 1;
+    renderTable();
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    exportVisibleToCSV();
+  });
+
+  document.getElementById('clearAllBtn').addEventListener('click', function(){
+    if (!confirm('This will remove ALL keys from localStorage (all users and chats). Proceed?')) return;
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (!k) continue;
+      keysToRemove.push(k);
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+    renderTable();
+    closeChatPanel();
+  });
+
+  // ---------- Export ----------
+  function exportVisibleToCSV(){
+    const all = getAllUsersFromLocalStorage();
+    const query = document.getElementById('search').value || '';
+    let visible = applySearchFilter(all, query);
+    sortUsers(visible);
+
+    if (visible.length === 0) { alert('No users to export.'); return; }
+
+    const rows = [];
+    rows.push(['username','password']);
+    visible.forEach(u => rows.push([u.username, u.password]));
+    const csv = rows.map(r => r.map(cell => '"' + String(cell).replace(/"/g,'""') + '"').join(',')).join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'users_export.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  // ---------- Demo: add some example users if none exist ----------
+  function seedDemoUsers(){
+    // Do not overwrite existing users. Only seed when there are no non-chat keys.
+    const hasUser = getAllUsersFromLocalStorage().length > 0;
+    if (!hasUser){
+      const sample = {
+        'alice':'alice123',
+        'bob':'hunter2',
+        'charlie':'s3cr3t!',
+        'diana':'password1',
+        'eve':'qwerty',
+        'frank':'letmein',
+        'grace':'gracePW',
+        'heidi':'heidi_pw',
+        'ivan':'ivan123',
+        'judy':'judy!@#'
+      };
+      Object.keys(sample).forEach(k => localStorage.setItem(k, sample[k]));
+    }
+  }
+
+  // ---------- Chat UI & behavior ----------
+  const chatPanel = document.getElementById('chatPanel');
+  const chatBody = document.getElementById('chatBody');
+  const chatInput = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const closeChat = document.getElementById('closeChat');
+  const chatTitle = document.getElementById('chatTitle');
+  const chatSubtitle = document.getElementById('chatSubtitle');
+  const clearChatBtn = document.getElementById('clearChatBtn');
+
+  let currentChatUser = null;
+
+  function nowTimeShort(iso){
+    try {
+      const d = new Date(iso || Date.now());
+      return d.toLocaleString([], {hour:'2-digit', minute:'2-digit', month:'short', day:'numeric'});
+    } catch(e){ return ''; }
+  }
+
+  function openChatWithUser(username){
+    currentChatUser = username;
+    chatTitle.textContent = 'Chat — ' + username;
+    chatSubtitle.textContent = 'Conversation with ' + username;
+    chatPanel.classList.add('open');
+    chatPanel.setAttribute('aria-hidden','false');
+    loadChatIntoDOM(username);
+    chatInput.focus();
+  }
+
+  function closeChatPanel(){
+    chatPanel.classList.remove('open');
+    chatPanel.setAttribute('aria-hidden','true');
+    currentChatUser = null;
+    chatBody.innerHTML = '';
+  }
+
+  function loadChatIntoDOM(username){
+    chatBody.innerHTML = '';
+    const msgs = loadChatHistory(username);
+    if (msgs.length === 0){
+      appendMessageToDOM('Hi ' + username + '! This is the admin chat. Say hi 👋', 'user', new Date().toISOString(), false);
+    } else {
+      msgs.forEach(m => {
+        appendMessageToDOM(m.text, m.sender === 'me' ? 'me' : 'user', m.time, false);
+      });
+    }
+    scrollChatToBottom();
+  }
+
+  function appendMessageToDOM(text, sender='user', isoTime=null, save=true){
+    const wrap = document.createElement('div');
+    const msg = document.createElement('div');
+    msg.classList.add('message');
+    msg.classList.add(sender === 'me' ? 'from-me' : 'from-user');
+    msg.textContent = text;
+    const ts = document.createElement('div');
+    ts.className = 'timestamp';
+    ts.textContent = nowTimeShort(isoTime);
+    wrap.appendChild(msg);
+    wrap.appendChild(ts);
+    chatBody.appendChild(wrap);
+    if (save && currentChatUser) {
+      saveChatMessage(currentChatUser, text, sender === 'me' ? 'me' : 'user');
+    }
+    scrollChatToBottom();
+  }
+
+  function scrollChatToBottom(){
+    chatBody.scrollTop = chatBody.scrollHeight + 200;
+  }
+
+  function sendAdminMessage(){
+    const text = chatInput.value.trim();
+    if (!text || !currentChatUser) return;
+    appendMessageToDOM(text, 'me');
+    chatInput.value = '';
+    // optional: simulated user reply for demo
+    setTimeout(() => {
+      simulatedUserReply(currentChatUser, text);
+    }, 700);
+  }
+
+  // simulated user reply (demo-only)
+  function simulatedUserReply(username, adminText){
+    const lower = (adminText || '').toLowerCase();
+    let reply = "Salamat, admin. Naiintindihan ko.";
+    if (lower.includes('password') || lower.includes('login')) reply = "Ok po, paki-check ang email ko or reset link please.";
+    if (lower.includes('deliver') || lower.includes('shipping')) reply = "Sige po, ibibigay ko ang address ko.";
+    if (lower.includes('hello') || lower.includes('hi')) reply = "Hi din admin!";
+    // append as user and save
+    appendMessageToDOM(reply, 'user');
+  }
+
+  // clear chat for current user
+  clearChatBtn.addEventListener('click', function(){
+    if (!currentChatUser) return;
+    if (!confirm('Clear chat history with ' + currentChatUser + '?')) return;
+    clearChatHistory(currentChatUser);
+    loadChatIntoDOM(currentChatUser);
+  });
+
+  // send events
+  sendBtn.addEventListener('click', sendAdminMessage);
+  chatInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && !e.shiftKey){
+      e.preventDefault();
+      sendAdminMessage();
+    }
+  });
+  closeChat.addEventListener('click', closeChatPanel);
+
+  // ---------- Initialization ----------
+  (function init(){
+    seedDemoUsers();
+    renderTable();
+  })();
+
+  // Accessibility: close chat with Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && chatPanel.classList.contains('open')) closeChatPanel();
+  });
+
+  // Expose openChatWithUser for external calls if needed
+  window.openChatWithUser = openChatWithUser;
+
+</script>
+
+</body>
+</html>

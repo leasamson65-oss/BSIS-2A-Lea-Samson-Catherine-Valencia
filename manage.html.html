@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Admin — E-Hardware Dashboard (Orders & Products)</title>
+<style>
+  :root{
+    --accent:#0b6efd; --card:#ffffff; --muted:#6b7280; --bg:#f4f6f9;
+    --danger:#ef4444; --ok:#10b981; font-family: Inter, system-ui, Arial, sans-serif;
+  }
+  body{margin:0;min-height:100vh;background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 100%);padding:20px}
+  .wrap{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+  .panel{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 8px 24px rgba(20,20,40,0.06)}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  header h1{font-size:18px;margin:0}
+  .logo img{width:48px;height:48px;border-radius:8px;object-fit:cover}
+  .small{font-size:13px;color:var(--muted)}
+  .menu{display:flex;flex-direction:column;gap:8px}
+  .menu button{background:transparent;border:1px solid #eef1f6;padding:10px;border-radius:8px;cursor:pointer;text-align:left}
+  .menu button.active{background:linear-gradient(90deg,var(--accent),#7c3aed);color:white;border:0}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .actions input[type="search"], .actions select, .actions input{padding:8px;border-radius:8px;border:1px solid #e6eef7}
+  .btn{padding:8px 12px;border-radius:8px;border:0;background:var(--accent);color:white;cursor:pointer}
+  .btn.ghost{background:transparent;border:1px solid #e6eef7;color:var(--accent)}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px;border-bottom:1px solid #f1f5f9;text-align:left;font-size:14px}
+  th{font-weight:700;color:#111827}
+  tbody tr:hover{background:#fbfdff}
+  .status{padding:6px 8px;border-radius:8px;font-weight:600;font-size:13px;display:inline-block}
+  .status.pending{background:#fff7ed;color:#b45309}
+  .status.shipped{background:#ecfdf5;color:#059669}
+  .status.cancel{background:#fff1f2;color:#b91c1c}
+  .product-image{width:48px;height:48px;border-radius:6px;object-fit:cover;border:1px solid #f1f5f9}
+  .low {color:var(--danger); font-weight:700}
+  .ok {color:var(--ok); font-weight:700}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .form-row{display:flex;gap:8px;align-items:center}
+  .form-row input, .form-row select, .form-row textarea{flex:1}
+  .note{font-size:13px;color:var(--muted);white-space:pre-wrap}
+  footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+  @media (max-width:1000px){ .wrap{grid-template-columns:1fr;padding:12px} }
+</style>
+</head>
+<body>
+
+  <div>
+    <!-- Back Button -->
+    <div style="margin-bottom:12px;">
+      <button onclick="history.back()" style="
+          padding:8px 12px;
+          border-radius:8px;
+          border:0;
+          background:#0b6efd;
+          color:white;
+          cursor:pointer;
+          font-weight:600;
+      ">◀ Back</button>
+    </div>
+
+<div class="wrap">
+  <!-- Left panel -->
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <div style="font-weight:800">Admin Panel</div>
+        <div class="small">E-Hardware Shop</div>
+      </div>
+      <div class="logo"><img src="logo.png" alt="logo" onerror="this.style.display='none'"></div>
+    </div>
+
+    <div style="margin-bottom:8px"><div class="small">Total Orders</div><div id="statTotal" style="font-size:20px;font-weight:700">0</div></div>
+    <div style="margin-bottom:8px"><div class="small">Pending</div><div id="statPending" style="font-size:16px;font-weight:700;color:#b45309">0</div></div>
+    <div style="margin-bottom:12px"><div class="small">Shipped</div><div id="statShipped" style="font-size:16px;font-weight:700;color:#059669">0</div></div>
+
+    <div class="menu">
+      <button id="btnOrders" class="active" onclick="showSection('orders')">Orders</button>
+      <button id="btnProducts" onclick="showSection('products')">Products</button>
+      <button id="btnCustomers" onclick="showSection('customers')">Customers</button>
+      <button id="btnSettings" onclick="showSection('settings')">Settings</button>
+      <button class="ghost" onclick="seedSample()">Seed sample orders</button>
+      <button class="ghost" onclick="seedProducts()">Seed sample products</button>
+      <button class="ghost" onclick="exportCSV()">Export Orders CSV</button>
+      <button class="ghost" onclick="clearAll()">Clear all orders</button>
+    </div>
+  </div>
+
+  <!-- Right column -->
+  <div>
+    <!-- ORDERS -->
+    <div id="section-orders" class="panel">
+      <header><h1>Customer Orders</h1><div class="small">Seen only by Admin</div></header>
+
+      <div class="actions">
+        <input id="searchBox" type="search" placeholder="Search name, username, order id, product..." oninput="renderOrders()" />
+        <select id="filterStatus" onchange="renderOrders()">
+          <option value="">All statuses</option><option value="pending">Pending</option><option value="shipped">Shipped</option><option value="cancel">Canceled</option>
+        </select>
+        <select id="sortBy" onchange="renderOrders()">
+          <option value="newest">Newest</option><option value="oldest">Oldest</option><option value="amountDesc">Amount (high → low)</option><option value="amountAsc">Amount (low → high)</option>
+        </select>
+        <button class="btn" onclick="refresh()">Refresh</button>
+      </div>
+
+      <div style="overflow:auto;max-height:420px">
+        <table aria-label="Orders table">
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody id="ordersTbody"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+        <div class="small-muted">Selected:</div><div id="selectedCount">0</div><div style="flex:1"></div>
+        <button class="btn" onclick="markSelected('shipped')">Mark shipped</button>
+        <button class="btn" onclick="markSelected('pending')">Mark pending</button>
+        <button class="btn danger" onclick="markSelected('cancel')">Cancel</button>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div id="section-products" class="panel" style="display:none">
+      <header><h1>Products</h1><div class="small">Add, edit, delete products</div></header>
+
+      <div class="actions">
+        <input id="prodSearch" type="search" placeholder="Search products..." oninput="renderProducts()" />
+        <select id="prodCategoryFilter" onchange="renderProducts()">
+          <option value="">All categories</option>
+        </select>
+        <button class="btn" onclick="openProductForm()">Add product</button>
+      </div>
+
+      <div style="overflow:auto;max-height:320px">
+        <table aria-label="Products table">
+          <thead><tr><th></th><th>Name</th><th>Brand</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+          <tbody id="productsTbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Product form modal -->
+      <div id="productForm" style="display:none;margin-top:12px">
+        <div style="padding:12px;border-radius:10px;border:1px solid #eef1f6">
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <input id="pName" placeholder="Product name" />
+            <input id="pBrand" placeholder="Brand" />
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <input id="pPrice" type="number" min="0" placeholder="Price (PHP)" />
+            <input id="pStock" type="number" min="0" placeholder="Stock qty" />
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <input id="pCategory" placeholder="Category (e.g. Tools)" />
+            <input id="pSupplier" placeholder="Supplier" />
+          </div>
+          <div style="margin-bottom:8px"><textarea id="pDesc" placeholder="Description" rows="3" style="width:100%"></textarea></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="pImage" type="file" accept="image/*" onchange="loadProductImage(event)" />
+            <img id="pImagePreview" src="" alt="" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #f1f5f9" />
+            <div style="flex:1"></div>
+            <button class="btn" onclick="saveProduct()">Save</button>
+            <button class="btn ghost" onclick="closeProductForm()">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div id="section-customers" class="panel" style="display:none">
+      <header><h1>Customers</h1><div class="small">Quick look at customers who ordered</div></header>
+      <div id="customersList" style="margin-top:12px"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="section-settings" class="panel" style="display:none">
+      <header><h1>Settings</h1><div class="small">Local demo settings</div></header>
+      <div style="margin-top:12px">
+        <label class="small-muted">Admin username (demo):</label>
+        <div><input id="adminUser" placeholder="admin" /></div>
+        <label class="small-muted" style="margin-top:8px">Admin password (demo):</label>
+        <div><input id="adminPass" placeholder="admin123" /></div>
+        <div class="controls"><button class="btn" onclick="saveAdminCreds()">Save</button><button class="ghost" onclick="loadAdminCreds()">Load</button></div>
+        <p class="note">This demo stores admin credentials in localStorage. For production, use a secure backend and hashed passwords.</p>
+      </div>
+    </div>
+
+    <footer class="small">Demo uses <strong>localStorage</strong>. I can convert to real backend on request.</footer>
+  </div>
+</div>
+
+<!-- Order details drawer -->
+<div id="orderDetails" style="position:fixed;right:20px;top:20px;width:380px;max-height:80vh;overflow:auto;display:none;z-index:40">
+  <div style="background:white;padding:16px;border-radius:12px;box-shadow:0 8px 34px rgba(20,20,40,0.12)">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>Order Details</strong>
+      <button onclick="closeDetails()" style="background:transparent;border:0;cursor:pointer;font-size:18px">✕</button>
+    </div>
+    <div id="detailContent" style="margin-top:8px"></div>
+    <div class="controls" style="margin-top:10px">
+      <button class="btn" onclick="changeCurrentStatus('shipped')">Mark shipped</button>
+      <button class="btn" onclick="changeCurrentStatus('pending')">Mark pending</button>
+      <button class="danger" onclick="changeCurrentStatus('cancel')">Cancel order</button>
+      <button class="btn ghost" onclick="deleteCurrentOrder()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Storage Keys & State ---------- */
+const ORDERS_KEY = 'eh_orders_v2';
+const PRODUCTS_KEY = 'eh_products_v1';
+const ADMIN_KEY = 'eh_admin_v1';
+let orders = [];
+let products = [];
+let selectedOrders = new Set();
+let currentDetailId = null;
+let editingProductId = null;
+let productImageBase = '';
+
+/* ---------- Load / Save ---------- */
+function loadOrders(){ try{ orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); }catch(e){ orders = [] } updateStats(); }
+function saveOrders(){ localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); updateStats(); }
+function loadProducts(){ try{ products = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]'); }catch(e){ products = [] } renderProducts(); }
+function saveProducts(){ localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products)); renderProducts(); }
+
+/* ---------- Stats ---------- */
+function updateStats(){
+  document.getElementById('statTotal').innerText = orders.length;
+  document.getElementById('statPending').innerText = orders.filter(o=>o.status==='pending').length;
+  document.getElementById('statShipped').innerText = orders.filter(o=>o.status==='shipped').length;
+}
+
+/* ---------- Sample data ---------- */
+function seedSample(){
+  if(orders.length) { alert('Orders already exist.'); return; }
+  const now = Date.now();
+  const sample = [
+    { id: 'ORD-1001', username:'ramyunn', name:'Kayelene Amaira', items:[{sku:'SKU-001', name:'Hammer',qty:1,price:250},{sku:'SKU-002',name:'Nails pack',qty:2,price:60}], total:370, date: now-1000*60*60*24*5, status:'pending', note:'Deliver after 3 PM' },
+    { id: 'ORD-1002', username:'chayyy', name:'Catherine Valencia', items:[{sku:'SKU-003',name:'Screwdriver',qty:2,price:180}], total:360, date: now-1000*60*60*24*2, status:'shipped', note:'' },
+    { id: 'ORD-1003', username:'pokss', name:'Ela Samson', items:[{sku:'SKU-004',name:'Cement 25kg',qty:4,price:300}], total:1200, date: now-1000*60*60*24*1, status:'pending', note:'Call before delivery' }
+  ];
+  orders = sample.concat(orders);
+  saveOrders();
+  renderOrders();
+  alert('Seeded sample orders.');
+}
+
+function seedProducts(){
+  if(products.length){ alert('Products already exist.'); return; }
+  const sample = [
+    { sku:'SKU-001', name:'Hammer', brand:'ToolPro', category:'Tools', price:250, stock:10, supplier:'ToolPro Co', minStock:2, desc:'Sturdy hammer for carpentry', image:'' },
+    { sku:'SKU-002', name:'Nails pack', brand:'NailMax', category:'Hardware', price:60, stock:100, supplier:'NailMax Inc', minStock:10, desc:'Box of 100 nails', image:'' },
+    { sku:'SKU-003', name:'Screwdriver', brand:'ScrewIt', category:'Tools', price:180, stock:5, supplier:'ScrewIt Ltd', minStock:2, desc:'Philips & flatheads', image:'' },
+    { sku:'SKU-004', name:'Cement 25kg', brand:'CemStrong', category:'Building', price:300, stock:20, supplier:'CemStrong Ltd', minStock:5, desc:'High strength cement', image:'' }
+  ];
+  products = sample.concat(products);
+  saveProducts();
+  renderProducts();
+  alert('Seeded sample products.');
+}
+
+/* ---------- Render Orders ---------- */
+function renderOrders(){
+  const tbody = document.getElementById('ordersTbody'); tbody.innerHTML = '';
+  const q = document.getElementById('searchBox').value.trim().toLowerCase();
+  const filter = document.getElementById('filterStatus').value;
+  const sortBy = document.getElementById('sortBy').value;
+  let list = orders.slice();
+  if(filter) list = list.filter(o=>o.status===filter);
+  if(q){
+    list = list.filter(o=>{
+      return o.id.toLowerCase().includes(q) ||
+             (o.username && o.username.toLowerCase().includes(q)) ||
+             (o.name && o.name.toLowerCase().includes(q)) ||
+             (o.items && o.items.some(it => (it.name||'').toLowerCase().includes(q)));
+    });
+  }
+  if(sortBy==='newest') list.sort((a,b)=>b.date - a.date);
+  else if(sortBy==='oldest') list.sort((a,b)=>a.date - b.date);
+  else if(sortBy==='amountDesc') list.sort((a,b)=>b.total - a.total);
+  else if(sortBy==='amountAsc') list.sort((a,b)=>a.total - b.total);
+
+  list.forEach(o=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="checkbox" onchange="toggleSelect('${o.id}', this.checked)" ${selectedOrders.has(o.id)?'checked':''}/> <strong style="margin-left:8px">${o.id}</strong></td>
+      <td>${o.name || ''}<div class="small-muted">${o.username || ''}</div></td>
+      <td>${o.items.map(it=>`${it.name}×${it.qty}`).join(', ')}</td>
+      <td>₱ ${Number(o.total).toLocaleString()}</td>
+      <td>${new Date(o.date).toLocaleString()}</td>
+      <td><span class="status ${o.status}">${o.status}</span> <button class="btn ghost" onclick="openDetails('${o.id}')">Details</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('selectedCount').innerText = selectedOrders.size;
+}
+
+/* ---------- Selection & Bulk Actions ---------- */
+function toggleSelect(id, checked){ if(checked) selectedOrders.add(id); else selectedOrders.delete(id); document.getElementById('selectedCount').innerText = selectedOrders.size; }
+
+function markSelected(status){
+  if(selectedOrders.size===0){ alert('No orders selected.'); return; }
+  if(!confirm(`Mark ${selectedOrders.size} orders as ${status}?`)) return;
+  // If marking shipped => attempt to deduct stock for each order
+  const ids = Array.from(selectedOrders);
+  for(const id of ids){
+    const idx = orders.findIndex(o=>o.id===id);
+    if(idx===-1) continue;
+    const order = orders[idx];
+    if(status==='shipped' && order.status !== 'shipped'){
+      const ok = tryDeductStockForOrder(order);
+      if(!ok){ if(!confirm(`Stock insufficient for order ${order.id}. Force status change? (This will allow negative stock)`)){ continue; } }
+      // we still set status
+    }
+    orders[idx].status = status;
+  }
+  saveOrders(); selectedOrders.clear(); renderOrders(); renderProducts();
+}
+
+/* ---------- Order details & status change (auto-deduct on shipped) ---------- */
+function openDetails(id){
+  const ord = orders.find(x=>x.id===id);
+  if(!ord) return alert('Order not found');
+  currentDetailId = id;
+  const el = document.getElementById('detailContent');
+  el.innerHTML = `
+    <div style="font-weight:800;margin-bottom:6px">${ord.id}</div>
+    <div class="small-muted">Customer</div><div style="font-weight:700">${ord.name || ord.username}</div>
+    <div class="small-muted" style="margin-top:8px">Items</div>
+    <div>${ord.items.map(it=>`<div style="padding:6px 0">${it.name} × ${it.qty} — ₱${it.price.toLocaleString()}</div>`).join('')}</div>
+    <div style="margin-top:8px"><strong>Total:</strong> ₱ ${Number(ord.total).toLocaleString()}</div>
+    <div style="margin-top:8px" class="small-muted">Order Date</div><div>${new Date(ord.date).toLocaleString()}</div>
+    <div style="margin-top:8px" class="small-muted">Status</div><div><span class="status ${ord.status}">${ord.status}</span></div>
+    <div style="margin-top:8px" class="small-muted">Note</div><div class="note">${ord.note || '-'}</div>
+  `;
+  document.getElementById('orderDetails').style.display = 'block';
+}
+
+function closeDetails(){ document.getElementById('orderDetails').style.display = 'none'; currentDetailId = null; }
+
+function changeCurrentStatus(status){
+  if(!currentDetailId) return;
+  const idx = orders.findIndex(o=>o.id===currentDetailId);
+  if(idx===-1) return;
+  const order = orders[idx];
+  if(status==='shipped' && order.status !== 'shipped'){
+    const ok = tryDeductStockForOrder(order);
+    if(!ok){
+      if(!confirm('Stock insufficient for some items. Force status change? This can make stock negative.')) return;
+    }
+  }
+  orders[idx].status = status;
+  saveOrders(); renderOrders(); renderProducts();
+  openDetails(currentDetailId);
+}
+
+function deleteCurrentOrder(){
+  if(!currentDetailId) return; if(!confirm('Delete this order permanently?')) return;
+  orders = orders.filter(o=>o.id!==currentDetailId); saveOrders(); renderOrders(); closeDetails();
+}
+
+/* ---------- Stock Deduction Logic (Option 3 behavior) ---------- */
+function tryDeductStockForOrder(order){
+  // Check all items against current product stocks
+  let insufficient = [];
+  for(const it of order.items){
+    const prod = products.find(p => p.sku === (it.sku || '') || p.name === it.name);
+    if(!prod){ insufficient.push({item:it, reason:'product not found'}); continue; }
+    if(typeof prod.stock !== 'number') prod.stock = Number(prod.stock || 0);
+    if(prod.stock < it.qty) insufficient.push({item:it, prod});
+  }
+  if(insufficient.length === 0){
+    // Deduct now
+    for(const it of order.items){
+      const prod = products.find(p => p.sku === (it.sku || '') || p.name === it.name);
+      if(prod) prod.stock = Number(prod.stock) - Number(it.qty);
+    }
+    saveProducts();
+    return true;
+  } else {
+    // Not enough stock, return false so caller can decide to force or not
+    return false;
+  }
+}
+
+/* ---------- PRODUCTS UI ---------- */
+function renderProducts(){
+  const tbody = document.getElementById('productsTbody'); tbody.innerHTML = '';
+  const q = document.getElementById('prodSearch').value.trim().toLowerCase();
+  const catFilter = document.getElementById('prodCategoryFilter').value;
+  const cats = new Set();
+  products.forEach(p=>cats.add(p.category || ''));
+  // populate category filter options
+  const filterEl = document.getElementById('prodCategoryFilter');
+  const prev = filterEl.value;
+  filterEl.innerHTML = '<option value="">All categories</option>';
+  Array.from(cats).sort().forEach(c=>{
+    if(!c) return;
+    const opt = document.createElement('option'); opt.value = c; opt.text = c; filterEl.appendChild(opt);
+  });
+  filterEl.value = prev;
+
+  let list = products.slice();
+  if(catFilter) list = list.filter(p=>p.category===catFilter);
+  if(q) list = list.filter(p => (p.name||'').toLowerCase().includes(q) || (p.brand||'').toLowerCase().includes(q) || (p.sku||'').toLowerCase().includes(q) || (p.category||'').toLowerCase().includes(q));
+  list.forEach(p=>{
+    const tr = document.createElement('tr');
+    const lowWarning = (typeof p.stock==='number' ? (p.stock <= (p.minStock||0)) : false);
+    tr.innerHTML = `
+      <td><img src="${p.image||''}" class="product-image" onerror="this.style.display='none'"></td>
+      <td>${p.name}<div class="small-muted">${p.sku || ''}</div></td>
+      <td>${p.brand||''}</td>
+      <td>${p.category||''}</td>
+      <td>₱ ${Number(p.price).toLocaleString()}</td>
+      <td>${Number(p.stock)} ${lowWarning?'<span class="low"> (Low)</span>':''}</td>
+      <td>
+        <button class="btn ghost" onclick="editProduct('${p.sku}')">Edit</button>
+        <button class="btn" onclick="deleteProduct('${p.sku}')">Delete</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ---------- Product Form Handlers ---------- */
+function openProductForm(product){
+  editingProductId = product ? product.sku : null;
+  document.getElementById('productForm').style.display = 'block';
+  if(product){
+    document.getElementById('pName').value = product.name || '';
+    document.getElementById('pBrand').value = product.brand || '';
+    document.getElementById('pPrice').value = product.price || '';
+    document.getElementById('pStock').value = product.stock || 0;
+    document.getElementById('pCategory').value = product.category || '';
+    document.getElementById('pSupplier').value = product.supplier || '';
+    document.getElementById('pDesc').value = product.desc || '';
+    productImageBase = product.image || '';
+    const img = document.getElementById('pImagePreview');
+    if(productImageBase){ img.src = productImageBase; img.style.display = 'block'; } else { img.style.display = 'none'; }
+  } else {
+    document.getElementById('pName').value = '';
+    document.getElementById('pBrand').value = '';
+    document.getElementById('pPrice').value = '';
+    document.getElementById('pStock').value = 0;
+    document.getElementById('pCategory').value = '';
+    document.getElementById('pSupplier').value = '';
+    document.getElementById('pDesc').value = '';
+    productImageBase = '';
+    document.getElementById('pImagePreview').style.display = 'none';
+    document.getElementById('pImage').value = '';
+  }
+  // scroll into view
+  document.getElementById('productForm').scrollIntoView({behavior:'smooth'});
+}
+
+function openProductFormBySku(sku){
+  const p = products.find(x=>x.sku===sku);
+  if(p) openProductForm(p); else openProductForm();
+}
+
+function openProductForm(){ openProductFormBySku(null); }
+
+function loadProductImage(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt){ productImageBase = evt.target.result; const img = document.getElementById('pImagePreview'); img.src = productImageBase; img.style.display = 'block'; }
+  reader.readAsDataURL(file);
+}
+
+function saveProduct(){
+  const name = document.getElementById('pName').value.trim();
+  const brand = document.getElementById('pBrand').value.trim();
+  const price = Number(document.getElementById('pPrice').value || 0);
+  const stock = Number(document.getElementById('pStock').value || 0);
+  const category = document.getElementById('pCategory').value.trim();
+  const supplier = document.getElementById('pSupplier').value.trim();
+  const desc = document.getElementById('pDesc').value.trim();
+  if(!name){ alert('Product name is required'); return; }
+  // if editing - update existing
+  if(editingProductId){
+    const idx = products.findIndex(p=>p.sku===editingProductId);
+    if(idx===-1){ alert('Product not found'); return; }
+    products[idx] = {...products[idx], name, brand, price, stock, category, supplier, desc, image: productImageBase};
+  } else {
+    // create SKU
+    let sku = 'SKU-' + Math.floor(1000 + Math.random()*9000);
+    // ensure unique
+    while(products.some(p=>p.sku===sku)) sku = 'SKU-' + Math.floor(1000 + Math.random()*9000);
+    const minStock = Math.max(1, Math.floor(stock * 0.1)); // default minStock 10% of initial stock
+    products.push({ sku, name, brand, category, price, stock, supplier, minStock, desc, image: productImageBase });
+  }
+  saveProducts();
+  // close form
+  closeProductForm();
+}
+
+function closeProductForm(){ editingProductId = null; productImageBase = ''; document.getElementById('productForm').style.display = 'none'; renderProducts(); }
+
+function editProduct(sku){ const p = products.find(x=>x.sku===sku); if(!p) return alert('Product not found'); editingProductId = sku; openProductForm(p); }
+
+function deleteProduct(sku){
+  if(!confirm('Delete product permanently?')) return;
+  products = products.filter(p=>p.sku!==sku);
+  saveProducts(); renderProducts();
+}
+
+/* ---------- Product deduction helper used when marking shipped (Option 3) ---------- */
+/* Already implemented above as tryDeductStockForOrder() */
+
+/* ---------- Customers ---------- */
+function renderCustomers(){
+  const el = document.getElementById('customersList'); const byUser = {};
+  orders.forEach(o=>{
+    const u = o.username || o.name || 'unknown';
+    if(!byUser[u]) byUser[u] = {username:u,name:o.name,orders:0,total:0};
+    byUser[u].orders += 1; byUser[u].total += Number(o.total);
+  });
+  el.innerHTML = Object.values(byUser).map(u=>`
+    <div style="padding:10px;border-bottom:1px dashed #f1f5f9">
+      <div style="font-weight:700">${u.name || u.username}</div>
+      <div class="small-muted">${u.username}</div>
+      <div class="small-muted">Orders: ${u.orders} • Total: ₱${u.total.toLocaleString()}</div>
+    </div>
+  `).join('') || '<div class="small-muted">No customers yet.</div>';
+}
+
+/* ---------- Export CSV ---------- */
+function exportCSV(){
+  if(orders.length===0){ alert('No orders to export'); return; }
+  const rows = [['id','username','name','items','total','date','status','note']];
+  for(const o of orders){
+    const items = o.items.map(it=>`${it.name}×${it.qty}`).join('; ');
+    rows.push([o.id, o.username||'', o.name||'', items, o.total, new Date(o.date).toISOString(), o.status, (o.note||'').replace(/[\r\n]+/g,' ')]);
+  }
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'eh_orders.csv'; a.click(); URL.revokeObjectURL(url);
+}
+
+/* ---------- Admin creds (demo) ---------- */
+function saveAdminCreds(){ const obj = {user:document.getElementById('adminUser').value||'admin', pass:document.getElementById('adminPass').value||'admin123'}; localStorage.setItem(ADMIN_KEY, JSON.stringify(obj)); alert('Saved (demo only).'); }
+function loadAdminCreds(){ try{ const obj = JSON.parse(localStorage.getItem(ADMIN_KEY) || '{"user":"admin","pass":"admin123"}'); document.getElementById('adminUser').value = obj.user; document.getElementById('adminPass').value = obj.pass; alert('Loaded (demo only).'); }catch(e){} }
+
+/* ---------- Utilities ---------- */
+function refresh(){ loadOrders(); renderOrders(); renderCustomers(); renderProducts(); }
+function showSection(s){
+  document.getElementById('section-orders').style.display = s==='orders' ? 'block' : 'none';
+  document.getElementById('section-products').style.display = s==='products' ? 'block' : 'none';
+  document.getElementById('section-customers').style.display = s==='customers' ? 'block' : 'none';
+  document.getElementById('section-settings').style.display = s==='settings' ? 'block' : 'none';
+  document.getElementById('btnOrders').classList.toggle('active', s==='orders');
+  document.getElementById('btnProducts').classList.toggle('active', s==='products');
+  document.getElementById('btnCustomers').classList.toggle('active', s==='customers');
+  document.getElementById('btnSettings').classList.toggle('active', s==='settings');
+  if(s==='orders') renderOrders();
+  if(s==='products') renderProducts();
+  if(s==='customers') renderCustomers();
+}
+
+function clearAll(){ if(!confirm('This will DELETE all orders stored in localStorage. Are you sure?')) return; orders = []; saveOrders(); renderOrders(); renderCustomers(); }
+
+/* ---------- Startup ---------- */
+loadOrders();
+loadProducts();
+// seed products/orders if empty so admin sees data (non-destructive)
+if(orders.length === 0) seedSample();
+if(products.length === 0) seedProducts();
+refresh();
+
+/* ---------- Expose to console for debugging ---------- */
+window.eh = { orders, products, saveOrders, saveProducts, seedSample, seedProducts, tryDeductStockForOrder };
+
+</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>E-Hardware  — Listing + Product</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--accent:#ff5722;--mint:#06b981;--muted:#6b7280;--card:#fff;--bg:#fff5f1;font-family:Inter,system-ui,Arial}
+    *{box-sizing:border-box}
+    body{margin:0;background:#fff;font-family:Inter,system-ui,Arial;color:#111}
+
+    /* Top search bar */
+    .topbar{background:linear-gradient(180deg,var(--accent),#ff8a50);padding:14px 16px;color:#fff;display:flex;gap:12px;align-items:center}
+    .back{font-size:20px}
+    .search{flex:1;display:flex;background:rgba(255,255,255,0.18);padding:8px;border-radius:999px;align-items:center;gap:8px}
+    .search input{border:0;background:transparent;color:#fff;outline:0;font-size:15px}
+    .filter{margin-left:8px}
+
+    /* Tabs */
+    .tabs{display:flex;gap:18px;padding:12px 16px;border-bottom:1px solid #eee;background:#fff}
+    .tabs button{background:none;border:0;padding:8px 6px;font-weight:600;color:var(--muted);cursor:pointer}
+    .tabs button.active{color:var(--accent);border-bottom:2px solid var(--accent)}
+
+    /* Listing grid */
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px}
+    .card{background:#fff;border-radius:10px;padding:10px;box-shadow:0 4px 12px rgba(16,24,40,0.06)}
+    .thumb{width:100%;height:140px;border-radius:8px;object-fit:cover}
+    .title{font-size:13px;margin:8px 0;color:#111;height:34px;overflow:hidden}
+    .price-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .price{font-weight:800;color:var(--accent)}
+    .old{font-size:12px;color:var(--muted);text-decoration:line-through}
+    .badge{display:inline-block;background:#fff0ee;color:var(--accent);padding:4px 6px;border-radius:6px;font-size:12px;font-weight:700}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}
+
+    /* Product detail modal */
+    .modal{position:fixed;inset:0;display:none;background:rgba(0,0,0,0.45);align-items:flex-end;justify-content:center}
+    .modal.open{display:flex}
+    .sheet{background:#fff;width:100%;max-height:92%;border-top-left-radius:12px;border-top-right-radius:12px;padding:12px;overflow:auto}
+    .gallery{display:flex;gap:8px}
+    .gallery .big{flex:1}
+    .big img{width:100%;height:300px;object-fit:cover;border-radius:8px}
+    .thumbs{display:flex;gap:8px;margin-top:8px}
+    .thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:2px solid transparent}
+    .thumbs img.active{border-color:var(--accent)}
+
+    .pd-header{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .pd-title{font-weight:700}
+    .pd-price{font-size:20px;color:var(--accent);font-weight:800}
+    .pd-info{display:flex;gap:12px;margin-top:8px;color:var(--muted);font-size:13px}
+
+    /* bottom action bar */
+    .actions{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px;background:linear-gradient(180deg,#fff,rgba(255,255,255,0.95));box-shadow:0 -6px 20px rgba(0,0,0,0.06)}
+    .actions .chat{flex:1;background:#10b981;border-radius:10px;padding:12px 14px;color:#fff;border:0;font-weight:700}
+    .actions .cart{width:120px;background:var(--accent);border-radius:10px;padding:12px 14px;color:#fff;border:0;font-weight:700}
+
+    /* Responsive */
+    @media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)} .sheet{width:720px;border-radius:12px}}
+  </style>
+</head>
+<body>
+
+  <!-- Topbar / Search -->
+  <div class="topbar">
+    <div class="back">search</div>
+    <div class="search"><input placeholder="tools" value="tools"/></div>
+    <div class="filter">🔎</div>
+  </div>
+
+  <div class="tabs">
+    <button class="active">Relevance</button>
+    <button>Latest</button>
+    <button>Top Sales</button>
+    <button>Price</button>
+  </div>
+
+  <!-- Listing grid -->
+  <div class="grid">
+    <!-- card 1 -->
+    <div class="card" data-detail="product1">
+      <img class="thumb" src="socket.jpg" alt="tool set">
+      <div class="title">Preferred Chrome Vanadium 53-Piece Vehicle Repair Tool Set – Multifunctional Wrenches</div>
+      <div class="price-row">
+        <div>
+          <div class="price">₱295</div>
+          <div class="old">₱999</div>
+        </div>
+        <div class="badge">-70%</div>
+      </div>
+      <div class="meta"><div>⭐ 5.0</div><div>10K+ sold</div></div>
+    </div>
+
+    <!-- card 2 -->
+    <div class="card" data-detail="product2">
+      <img class="thumb" src="vehicle.jpg" alt="tool set 2">
+      <div class="title">46 PCS Socket Wrench Tool Box — High Quality Car Maintenance Set</div>
+      <div class="price-row">
+        <div>
+          <div class="price">₱159</div>
+          <div class="old">₱699</div>
+        </div>
+        <div class="badge">-77%</div>
+      </div>
+      <div class="meta"><div>⭐ 4.7</div><div>10K+ sold</div></div>
+    </div>
+
+    <!-- duplicates -->
+    <div class="card" data-detail="product1">
+      <img class="thumb" src="combination.jpg" alt="tool set">
+      <div class="title">Motorcycle Tools Set for Socket Wrench Set — Compact</div>
+      <div class="price-row"><div><div class="price">₱165</div><div class="old">₱698</div></div><div class="badge">-75%</div></div>
+      <div class="meta"><div>⭐ 4.9</div><div>613 sold</div></div>
+    </div>
+
+    <div class="card" data-detail="product2">
+      <img class="thumb" src="tool box.jpg" alt="tool set 2">
+      <div class="title">SJW High Quality 46pcs/set Tool Box — Value Pack</div>
+      <div class="price-row"><div><div class="price">₱159</div><div class="old">₱699</div></div><div class="badge">-77%</div></div>
+      <div class="meta"><div>⭐ 4.7</div><div>10K+ sold</div></div>
+    </div>
+
+  </div>
+
+  <!-- Product detail modal -->
+  <div class="modal" id="modal">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:700">Chrome Vanadium 53-Piece Vehicle Repair Tool Set</div>
+        <div style="font-size:20px;cursor:pointer" id="close">✕</div>
+      </div>
+
+      <div class="gallery">
+        <div class="big"><img id="bigimg" src="socket.jpg" alt="big"></div>
+      </div>
+
+      <div class="thumbs" id="thumbs">
+        <img src="socket.jpg" class="active" data-src="socket.jpg">
+        <img src="vehicle.jpg" data-src="vehicle.jpg">
+      </div>
+
+      <div class="pd-header">
+        <div>
+          <div class="pd-title">Preferred — Chrome Vanadium 53-Piece Vehicle Repair Tool Set</div>
+          <div style="color:var(--muted);font-size:13px;margin-top:6px">Multifunctional Wrenches for Auto and Car Repair</div>
+        </div>
+        <div class="pd-price">₱295</div>
+      </div>
+
+      <div class="pd-info">
+        <div>⭐ 5.0 (7.1K)</div>
+        <div>10K+ sold</div>
+      </div>
+      
+      <hr style="margin:12px 0;border:none;border-top:1px solid #f0f0f0" />
+
+      <div style="font-size:14px;color:var(--muted)">Guaranteed to get by <strong>20 - 21 Nov</strong> • Free &amp; Easy Returns</div>
+      <div style="margin-top:12px;color:var(--muted);font-size:13px">SPayLater: Pay safely, in instalments</div>
+
+      <div style="height:84px"></div>
+    </div>
+  </div>
+
+  <!-- Bottom action bar -->
+  <div class="actions">
+    <a href="addtocart.html"><button class="cart">Add to Cart</button></a>
+    <a href="buynow.html"><button class="cart">Buy now</button></a>
+    <a href="mea.html"><button class="cart">ME</button></a>
+    <button class="chat">Chat Now</button>
+  </div>
+
+  <!-- Chat Box -->
+  <div id="chatBox" style="display:none;position:fixed;right:12px;bottom:70px;width:300px;background:#fff;border:1px solid #ccc;border-radius:10px;flex-direction:column;max-height:400px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+    <div style="background:#10b981;color:#fff;padding:10px;font-weight:700;display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+      Customer Chat
+      <span id="closeChat" style="cursor:pointer;">✕</span>
+    </div>
+    <div id="chatMessages" style="flex:1;padding:10px;overflow-y:auto;background:#f5f5f5;display:flex;flex-direction:column;"></div>
+    <div style="display:flex;border-top:1px solid #ccc;">
+      <input id="chatInput" type="text" placeholder="Type message..." style="flex:1;padding:10px;border:none;outline:none">
+      <button id="sendMsg" style="padding:0 12px;background:#ff5722;color:#fff;border:none;cursor:pointer">Send</button>
+    </div>
+  </div>
+
+<script>
+const chatBtn = document.querySelector('.chat');
+const chatBox = document.getElementById('chatBox');
+const closeChat = document.getElementById('closeChat');
+const chatMessages = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const sendMsg = document.getElementById('sendMsg');
+
+// Open/Close chat box
+chatBtn.addEventListener('click', () => chatBox.style.display = 'flex');
+closeChat.addEventListener('click', () => chatBox.style.display = 'none');
+
+// Load messages
+function loadMessages() {
+    const msgs = JSON.parse(localStorage.getItem('messages')) || [];
+    chatMessages.innerHTML = '';
+    msgs.forEach(m => {
+        const div = document.createElement('div');
+        div.textContent = m.text;
+        div.style.marginBottom = '6px';
+        div.style.padding = '6px 10px';
+        div.style.borderRadius = '6px';
+        div.style.maxWidth = '80%';
+        div.style.alignSelf = m.sender === 'customer' ? 'flex-end' : 'flex-start';
+        div.style.background = m.sender === 'customer' ? '#10b981' : '#eee';
+        div.style.color = m.sender === 'customer' ? '#fff' : '#111';
+        chatMessages.appendChild(div);
+    });
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Send message
+function sendMessage() {
+    const text = chatInput.value.trim();
+    if(!text) return;
+    const msgs = JSON.parse(localStorage.getItem('messages')) || [];
+    msgs.push({sender:'customer', text});
+    localStorage.setItem('messages', JSON.stringify(msgs));
+    chatInput.value = '';
+    loadMessages();
+}
+
+sendMsg.addEventListener('click', sendMessage);
+chatInput.addEventListener('keypress', e => { if(e.key==='Enter') sendMessage(); });
+
+// Load messages initially
+loadMessages();
+
+// Sync messages across tabs
+window.addEventListener('storage', loadMessages);
+
+// Product modal
+document.querySelectorAll('.card').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    const modal = document.getElementById('modal');
+    modal.classList.add('open');
+    const id = c.getAttribute('data-detail');
+    if(id==='product2'){
+      document.getElementById('bigimg').src = '/mnt/data/bab7f98a-2125-428a-94b8-f0ab9880cd7b.jpg';
+    } else {
+      document.getElementById('bigimg').src = '/mnt/data/fcd4f866-077d-474d-a13e-2e16ea610ff8.jpg';
+    }
+  })
+})
+
+document.getElementById('close').addEventListener('click', ()=>document.getElementById('modal').classList.remove('open'))
+
+// Thumbnails click
+document.querySelectorAll('#thumbs img').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.getElementById('bigimg').src = t.dataset.src;
+    document.querySelectorAll('#thumbs img').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+  })
+})
+
+// Click outside modal closes it
+document.getElementById('modal').addEventListener('click', (e)=>{
+  if(e.target.id==='modal') document.getElementById('modal').classList.remove('open')
+})
+</script>
+</body>
+</html>

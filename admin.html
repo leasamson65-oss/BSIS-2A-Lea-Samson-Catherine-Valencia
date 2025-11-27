@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Admin Panel</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+
+    <style>
+        /* Profile icon */
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #ccc;
+        }
+
+        /* Dropdown menu (FB Style) */
+        .fb-menu {
+            position: absolute;
+            right: 10px;
+            top: 60px;
+            width: 200px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 999;
+        }
+
+        .fb-menu a {
+            display: block;
+            padding: 12px;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .fb-menu a:hover {
+            background: #f0f2f5;
+        }
+
+        .logout {
+            color: #e53935;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 position-relative">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Admin Panel</a>
+
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="admin.php"><a href="mess.html" class="message">Massage</a></a></li>
+                    <li class="nav-item"><a class="nav-link" href="manage_products.php"></a></li>
+                    <li class="nav-item"><a class="nav-link" href="manage_orders.php"></a></li>
+                </ul>
+
+                <span class="navbar-text me-3">
+                    Logged in as <b><?= htmlspecialchars($_SESSION['username']) ?></b>
+                </span>
+
+                <!-- PROFILE ICON (FB Style) -->
+                <div class="profile-icon" onclick="toggleMenu()"></div>
+            </div>
+        </div>
+
+        <!-- FB STYLE DROPDOWN -->
+        <div id="fbMenu" class="fb-menu">
+            <a href="#">My Profile</a>
+            <a href="#">Settings</a>
+            <a href="login.html" class="logout">Log Out</a>
+        </div>
+    </nav>
+
+
+    <div class="container">
+        <h1>Welcome to Admin Dashboard</h1>
+        <p>Here you can manage your shop’s backend (products, orders, users, settings).</p>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card text-white bg-primary mb-3">
+                  <div class="card-header">Products</div>
+                  <div class="card-body">
+                    <h5 class="card-title">Manage Products</h5>
+                    <p class="card-text">Add / Edit / Delete products.</p>
+                    <a href="manage.html.html" class="btn btn-light">Go</a>
+                  </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card text-white bg-success mb-3">
+                  <div class="card-header">Orders</div>
+                  <div class="card-body">
+                    <h5 class="card-title">Manage Orders</h5>
+                    <p class="card-text">View and process orders.</p>
+                    <a href="orders.html" class="btn btn-light">Go</a>
+                  </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card text-white bg-warning mb-3">
+                  <div class="card-header">Users</div>
+                  <div class="card-body">
+                    <h5 class="card-title">Manage Users</h5>
+                    <p class="card-text">View and edit user roles.</p>
+                    <a href="user.html" class="btn btn-light">Go</a>
+                  </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS -->
+    <script>
+        function toggleMenu() {
+            let menu = document.getElementById("fbMenu");
+            menu.style.display = (menu.style.display === "block") ? "none" : "block";
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener("click", function(event) {
+            let menu = document.getElementById("fbMenu");
+            let icon = document.querySelector(".profile-icon");
+
+            if (!menu.contains(event.target) && !icon.contains(event.target)) {
+                menu.style.display = "none";
+            }
+        });
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

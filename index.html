@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Hardware Store System</title>
+<style>
+  :root{
+    --main-teal:#00796b;
+    --card-bg:rgba(255,255,255,0.95);
+    --muted:#6b7280;
+    --shadow:0 6px 20px rgba(0,0,0,0.12);
+    --radius:12px;
+    font-family:"Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    background: url('bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+  }
+
+  .wrap{
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    box-sizing:border-box;
+    backdrop-filter: blur(4px);
+  }
+
+  .card{
+    width:380px;
+    background: var(--card-bg);
+    border-radius:var(--radius);
+    box-shadow: var(--shadow);
+    padding:22px;
+    text-align:center;
+  }
+
+  h1{ font-size:20px; margin-bottom:8px; color:#0b3b66; }
+  .muted{ color:var(--muted); font-size:13px; margin-top:12px; }
+  input[type="text"], input[type="password"], input[type="email"], input[type="number"], input[type="date"]{
+    width:100%;
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid #ddd;
+    font-size:14px;
+    margin:6px 0;
+  }
+  .primary{
+    background: var(--main-teal);
+    color:#fff;
+    border:none;
+    padding:10px;
+    border-radius:8px;
+    cursor:pointer;
+    width:100%;
+    margin-top:10px;
+    font-weight:600;
+  }
+  .secondary{
+    background:#f6f7f9;
+    border:1px solid #e2e6ea;
+    color:#333;
+    padding:9px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    margin-top:6px;
+    width:100%;
+  }
+  a.link{ color:var(--main-teal); text-decoration:none; font-weight:600; cursor:pointer; }
+  .row{ display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <div class="card" id="loginContainer">
+    <h1>Login</h1>
+    <input type="text" id="loginUsername" placeholder="Username" autocomplete="username">
+    <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+    <div class="row">
+      <button class="primary" onclick="login()">Login</button>
+      <button class="secondary" onclick="showRegister()">Register</button>
+    </div>
+    <p class="muted"><span class="link" onclick="showReset()">Forgot password?</span></p>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="card" id="registerContainer" style="display:none;">
+    <h1>Register</h1>
+    <input type="text" id="regFirstName" placeholder="First Name">
+    <input type="text" id="regLastName" placeholder="Last Name">
+    <input type="email" id="regEmail" placeholder="Email">
+    <input type="number" id="regAge" placeholder="Age" min="0">
+    <input type="date" id="regBirthday" placeholder="Birthday">
+    <input type="text" id="regAddress" placeholder="Address">
+    <input type="text" id="regUsername" placeholder="Choose username" autocomplete="username">
+    <input type="password" id="regPassword" placeholder="Choose password" autocomplete="new-password">
+    <div class="row">
+      <button class="primary" onclick="register()">Register</button>
+      <button class="secondary" onclick="showLogin()">Back</button>
+    </div>
+    <p class="muted">Already have an account? <span class="link" onclick="showLogin()">Login here</span></p>
+  </div>
+
+  <!-- RESET PASSWORD -->
+  <div class="card" id="resetContainer" style="display:none;">
+    <h1>Reset Password</h1>
+    <input type="text" id="resetUsername" placeholder="Enter your username">
+    <input type="password" id="resetPassword" placeholder="New password (min 6 chars)">
+    <input type="password" id="resetPasswordConfirm" placeholder="Confirm new password">
+    <div class="row">
+      <button class="primary" onclick="doReset()">Update Password</button>
+      <button class="secondary" onclick="showLogin()">Cancel</button>
+    </div>
+    <p class="muted">If the username exists, the password will be updated immediately.</p>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="card" id="dashboard" style="display:none;">
+    <h1>Welcome</h1>
+    <p id="welcomeUser"></p>
+    <div class="row">
+      <a class="link" href="prelims.html">Go to Dashboard Page</a>
+      <button class="secondary" onclick="logout()">Logout</button>
+      <button class="secondary" onclick="clearAllUsers()">Clear All Users</button>
+    </div>
+    <p class="muted">This demo uses localStorage for accounts.</p>
+  </div>
+
+</div>
+
+<script>
+  // Show/hide sections
+  function showLogin(){ setVisible('loginContainer'); }
+  function showRegister(){ setVisible('registerContainer'); }
+  function showReset(){ setVisible('resetContainer'); }
+  function showDashboard(u){ 
+    setVisible('dashboard'); 
+    const userObj = JSON.parse(localStorage.getItem('user:'+u));
+    document.getElementById('welcomeUser').innerText='Hello, '+userObj.first+' '+userObj.last+'!';
+  }
+  function setVisible(id){
+    ['loginContainer','registerContainer','resetContainer','dashboard'].forEach(i=>{
+      document.getElementById(i).style.display=(i===id)?'block':'none';
+    });
+    clearInputs();
+  }
+  function clearInputs(){
+    ['loginUsername','loginPassword','regFirstName','regLastName','regEmail','regAge','regBirthday','regAddress','regUsername','regPassword','resetUsername','resetPassword','resetPasswordConfirm']
+      .forEach(i=>{ const e=document.getElementById(i); if(e) e.value=''; });
+  }
+
+  // User helpers
+  function userExists(u){ return localStorage.getItem('user:'+u)!==null; }
+
+  // Register
+  function register(){
+    const first = document.getElementById('regFirstName').value.trim();
+    const last = document.getElementById('regLastName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const age = document.getElementById('regAge').value.trim();
+    const birthday = document.getElementById('regBirthday').value;
+    const address = document.getElementById('regAddress').value.trim();
+    const u = document.getElementById('regUsername').value.trim();
+    const p = document.getElementById('regPassword').value;
+
+    if(!first || !last || !email || !age || !birthday || !address || !u || !p){
+      alert('Please fill in all fields');
+      return;
+    }
+    if(p.length<6){ alert('Password must be at least 6 characters'); return; }
+    if(userExists(u)){ alert('Username already exists'); return; }
+
+    const userObj = {first, last, email, age, birthday, address, password: p};
+    localStorage.setItem('user:'+u, JSON.stringify(userObj));
+    alert('Registration successful!');
+    showLogin();
+  }
+
+  // Login
+  function login(){
+    const u = document.getElementById('loginUsername').value.trim();
+    const p = document.getElementById('loginPassword').value;
+    if(!u || !p){ alert('Please fill username and password'); return; }
+
+    const stored = localStorage.getItem('user:'+u);
+    if(!stored){ alert('User not found'); return; }
+    const userObj = JSON.parse(stored);
+    if(userObj.password !== p){ alert('Incorrect password'); return; }
+
+    sessionStorage.setItem('eh_current_user', u);
+    showDashboard(u);
+  }
+
+  // Logout
+  function logout(){ sessionStorage.removeItem('eh_current_user'); showLogin(); }
+
+  // Reset password
+  function doReset(){
+    const u=document.getElementById('resetUsername').value.trim();
+    const p=document.getElementById('resetPassword').value;
+    const c=document.getElementById('resetPasswordConfirm').value;
+    if(!u||!p||!c){ alert('Please fill all fields'); return; }
+    if(p.length<6){ alert('Password must be at least 6 characters'); return; }
+    if(p!==c){ alert('Passwords do not match'); return; }
+    if(!userExists(u)){
+      if(confirm('User not found. Create new account?')){
+        const userObj = {first:'', last:'', email:'', age:'', birthday:'', address:'', password:p};
+        localStorage.setItem('user:'+u, JSON.stringify(userObj));
+        alert('Account created!');
+        showLogin();
+      } else { return; }
+    } else {
+      const existing = JSON.parse(localStorage.getItem('user:'+u));
+      existing.password = p;
+      localStorage.setItem('user:'+u, JSON.stringify(existing));
+      alert('Password updated!');
+      showLogin();
+    }
+  }
+
+  // Clear all users
+  function clearAllUsers(){
+    if(!confirm('This will delete all demo users. Proceed?')) return;
+    const keys = [];
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(k && k.startsWith('user:')) keys.push(k);
+    }
+    keys.forEach(k=>localStorage.removeItem(k));
+    alert('Users cleared'); showLogin();
+  }
+
+  // Seed demo user
+  (function(){
+    if(!userExists('demo')) localStorage.setItem('user:demo', JSON.stringify({first:'Demo', last:'User', email:'demo@example.com', age:'25', birthday:'1998-01-01', address:'Demo Street', password:'demo1234'}));
+    const curr=sessionStorage.getItem('eh_current_user');
+    if(curr) showDashboard(curr); else showLogin();
+  })();
+</script>
+</body>
+</html>

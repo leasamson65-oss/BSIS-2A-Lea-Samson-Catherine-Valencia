@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Hardware Account Settings Mockup</title>
+<style>
+  body { font-family: Arial, sans-serif; margin:0; background:#f5f5f5; }
+
+  .header {
+    background:#ff6600; color:#fff;
+    padding:14px;
+    font-size:18px;
+    font-weight:bold;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .back-btn {
+    font-size:20px;
+    cursor:pointer;
+    font-weight:normal;
+  }
+
+  .section-title { padding:10px 16px; font-size:12px; color:#888; text-transform:uppercase; }
+  
+  .list { background:#fff; margin-bottom:12px; }
+
+  .list-item {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 16px; border-bottom:1px solid #eee; cursor:pointer;
+  }
+
+  .list-item:last-child { border-bottom:none; }
+
+  .list-item span { color:#555; }
+
+  .logout-btn {
+    display:block;
+    background:#fff; text-align:center; color:#ff6600;
+    padding:14px; font-weight:bold; margin:12px 0;
+    border-radius:8px; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="back-btn" onclick="goBack()">&#8592;</span>
+  Account Settings
+</div>
+
+<!-- My Account -->
+<div class="section-title">My Account</div>
+<div class="list">
+  <div class="list-item" onclick="alert('Open Account & Security')">
+    <span>Account & Security</span> <span>></span>
+  </div>
+  <div class="list-item" onclick="alert('Open My Addresses')">
+    <span>My Addresses</span> <span>></span>
+  </div>
+  <div class="list-item" onclick="alert('Open Bank Accounts / Cards')">
+    <span>Bank Accounts / Cards</span> <span>></span>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="section-title">Settings</div>
+<div class="list">
+  <div class="list-item" onclick="alert('Open Chat Settings')">
+    <span>Chat Settings</span> <span>></span>
+  </div>
+  <div class="list-item" onclick="alert('Open Notification Settings')">
+    <span>Notification Settings</span> <span>></span>
+  </div>
+  <div class="list-item" onclick="alert('Open Privacy Settings')">
+    <span>Privacy Settings</span> <span>></span>
+  </div>
+  <div class="list-item" onclick="alert('Open Blocked Users')">
+    <span>Blocked Users</span> <span>></span>
+  </div>
+  <div class="list-item" onclick="alert('Open Language Settings')">
+    <span>Language / Wika</span> <span>></span>
+  </div>
+</div>
+
+<!-- Support -->
+<div class="section-title">Support</div>
+<div class="list">
+  <div class="list-item" onclick="alert('Open Help Centre')">
+    <span>Help Centre</span> <span>></span>
+  </div>
+  <div class="list-item" onclick="alert('Open Community Rules')">
+    <span>Community Rules</span> <span>></span>
+  </div>
+  <div class="list-item" onclick="alert('Open Shopee Policies')">
+    <span>Shopee Policies</span> <span>></span>
+  </div>
+  <div class="list-item" onclick="alert('Rate Shopee')">
+    <span>Happy with Shopee? Rate us!</span> <span>></span>
+  </div>
+  <div class="list-item" onclick="alert('Open About Page')">
+    <span>About</span> <span>></span>
+  </div>
+  <div class="list-item" onclick="alert('Request Account Deletion')">
+    <span>Request Account Deletion</span> <span>></span>
+  </div>
+</div>
+
+<div class="logout-btn" onclick="switchOrLogout()">
+  Switch Account / Log Out
+</div>
+
+<script>
+function goBack() {
+  if (document.referrer) {
+    window.history.back();
+  } else {
+    window.location.href = 'mea.html'; // Your homepage
+  }
+}
+
+function switchOrLogout() {
+  // Optional: confirm action
+  let confirmAction = confirm("Do you want to switch account or log out?");
+  if (confirmAction) {
+    // Clear session/local storage if using
+    sessionStorage.clear();
+    localStorage.clear();
+    // Redirect to login page
+    window.location.href = 'index.html'; // Your login page  
+  }
+}
+</script>
+
+</body>
+</html>
